@@ -2,7 +2,7 @@ name: Refresh profile charts
 
 on:
   schedule:
-    - cron: "15 10 * * *" 
+    - cron: "15 10 * * *"
   workflow_dispatch:
 
 permissions:
@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -41,6 +43,14 @@ jobs:
             if [ -f "$chart" ]; then git add "$chart"; fi
           done
           if ! git diff --staged --quiet; then
+            base=$(git rev-parse HEAD)
             git commit -m "chore: refresh profile charts"
-            git push
+            if ! git push origin "HEAD:$GITHUB_REF"; then
+              remote_ref=$(git ls-remote --exit-code origin "$GITHUB_REF")
+              remote_sha="${remote_ref%%$'\t'*}"
+              if [ "$remote_sha" = "$base" ]; then
+                exit 1
+              fi
+              echo "::notice::The branch advanced during this run. Start a new run to refresh the charts."
+            fi
           fi
