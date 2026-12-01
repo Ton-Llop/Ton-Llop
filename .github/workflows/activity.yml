@@ -1,4 +1,4 @@
-name: Refresh activity chart
+name: Refresh profile charts
 
 on:
   schedule:
@@ -8,6 +8,9 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-charts-${{ github.ref }}
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
@@ -16,11 +19,28 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python scripts/gen_activity.py ${{ github.repository_owner }} .
+      - name: Refresh activity chart
+        id: activity
+        run: python scripts/gen_activity.py ${{ github.repository_owner }} .
+      - name: Refresh language chart
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          # A personal token can read repositories outside this workflow's scope.
+          LANGUAGE_STATS_TOKEN: ${{ secrets.LANGUAGE_STATS_TOKEN }}
+          # Optional space-separated owner/repository overrides for discovery.
+          LANGUAGE_REPOSITORIES: ${{ vars.LANGUAGE_REPOSITORIES }}
+          PROFILE_OWNER: ${{ github.repository_owner }}
+        run: python scripts/gen_languages.py "$PROFILE_OWNER" .
       - name: Commit if changed
+        if: ${{ !cancelled() && steps.activity.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add activity-light.svg activity-dark.svg
-          git diff --staged --quiet || git commit -m "chore: refresh activity chart"
-          git push
+          for chart in languages-light.svg languages-dark.svg; do
+            if [ -f "$chart" ]; then git add "$chart"; fi
+          done
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: refresh profile charts"
+            git push
+          fi
