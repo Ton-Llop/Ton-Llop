@@ -55,8 +55,8 @@ The rest, from a MIPS CPU in Verilog to the coursework, is on [tonllop.dev](http
 </picture>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ton-Llop/Ton-Llop/main/languages-dark.svg?v=997bcdbffba14d31" />
-  <img alt="Most used languages by lines added in my commits over the last year" src="https://raw.githubusercontent.com/Ton-Llop/Ton-Llop/main/languages-light.svg?v=4d9e78b70673c398" width="100%" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Ton-Llop/Ton-Llop/main/languages-dark.svg?v=9c1db8f65f64d936" />
+  <img alt="Most used languages by lines added in my commits over the last year" src="https://raw.githubusercontent.com/Ton-Llop/Ton-Llop/main/languages-light.svg?v=5c33814e80b70736" width="100%" />
 </picture>
 
 Looking for an internship in infrastructure, DevOps or backend. If that's you, the torch is lit: [write to me](mailto:tonichi003@gmail.com).
