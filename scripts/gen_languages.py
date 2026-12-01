@@ -172,7 +172,7 @@ def palette(dark):
 
 def segments(counts, other_color):
     """The top eight languages and the rest, as (name, share, colour)."""
-    top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:8]
+    top = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:10]
     total = sum(counts.values())
     if not total:
         return []
