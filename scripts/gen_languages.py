@@ -5,10 +5,12 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
+from hashlib import sha256
 from html import escape
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import sys
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -262,11 +264,24 @@ def render_segments(parts, days, dark, public_only=False):
     return "\n".join(svg) + "\n"
 
 
+def update_readme_links(readme, output):
+    original = readme.read_bytes()
+    updated = original
+    for mode in ("light", "dark"):
+        chart = output / f"languages-{mode}.svg"
+        version = sha256(chart.read_bytes()).hexdigest()[:16]
+        pattern = rf'(/languages-{mode}\.svg)(?:\?v=[0-9a-f]+)?(?=")'
+        updated = re.sub(pattern.encode(), rb"\1?v=" + version.encode(), updated)
+    if updated != original:
+        readme.write_bytes(updated)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("user")
     parser.add_argument("output", type=Path)
     parser.add_argument("--days", type=int, default=365, choices=range(1, 366), metavar="1..365")
+    parser.add_argument("--readme", type=Path, help="update the language chart URLs after rendering")
     args = parser.parse_args()
     private_token = os.environ.get("LANGUAGE_STATS_TOKEN")
     try:
@@ -283,6 +298,8 @@ def main():
             render(counts, args.days, dark=mode == "dark", public_only=not private_token),
             encoding="utf-8",
         )
+    if args.readme:
+        update_readme_links(args.readme, args.output)
 
 
 if __name__ == "__main__":

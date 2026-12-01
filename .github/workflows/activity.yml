@@ -32,13 +32,13 @@ jobs:
           # Optional space-separated owner/repository overrides for discovery.
           LANGUAGE_REPOSITORIES: ${{ vars.LANGUAGE_REPOSITORIES }}
           PROFILE_OWNER: ${{ github.repository_owner }}
-        run: python scripts/gen_languages.py "$PROFILE_OWNER" .
+        run: python scripts/gen_languages.py "$PROFILE_OWNER" . --readme README.md
       - name: Commit if changed
         if: ${{ !cancelled() && steps.activity.outcome == 'success' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add activity-light.svg activity-dark.svg
+          git add activity-light.svg activity-dark.svg README.md
           for chart in languages-light.svg languages-dark.svg; do
             if [ -f "$chart" ]; then git add "$chart"; fi
           done
